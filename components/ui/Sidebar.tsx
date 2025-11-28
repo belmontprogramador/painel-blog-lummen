@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -12,17 +12,26 @@ import {
   LayoutDashboard,
   User,
   UserPlus,
-  Folder,      // ✅ CATEGORIA
-  FolderPlus, // ✅ CRIAR CATEGORIA
+  Folder,
+  FolderPlus,
 } from "lucide-react";
 
 export default function BlogSidebar() {
   const router = useRouter();
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
+  const [role, setRole] = useState<string | null>(null);
+
+  useEffect(() => {
+    const storedRole = localStorage.getItem("blog_author_role");
+    setRole(storedRole);
+  }, []);
+
+  const isAdmin = role === "ADMIN" || role === "SUPER";
 
   function handleLogout() {
     localStorage.removeItem("blog_author_token");
+    localStorage.removeItem("blog_author_role");
     document.cookie = "blog_author_token=; path=/; max-age=0";
     router.push("/");
   }
@@ -58,11 +67,17 @@ export default function BlogSidebar() {
           {!collapsed && <span>Dashboard</span>}
         </Link>
 
+        {!collapsed && (
+          <div className="text-xs uppercase text-gray-400 mt-6 mb-1 px-2">
+            Post
+          </div>
+        )}
+
         {/* POSTS */}
         <Link
-          href="/post"
+          href="/blog-post"
           className={`flex items-center gap-3 p-2 rounded hover:bg-gray-800 
-            ${pathname === "/post" ? "bg-gray-800" : ""}
+            ${pathname === "/blog-post" ? "bg-gray-800" : ""}
           `}
         >
           <List size={20} />
@@ -70,41 +85,45 @@ export default function BlogSidebar() {
         </Link>
 
         <Link
-          href="/post/criar"
+          href="/blog-post/criar"
           className={`flex items-center gap-3 p-2 rounded hover:bg-gray-800 
-            ${pathname === "/post/criar" ? "bg-gray-800" : ""}
+            ${pathname === "/blog-post/criar" ? "bg-gray-800" : ""}
           `}
         >
           <PenTool size={20} />
           {!collapsed && <span>Criar Post</span>}
         </Link>
 
-        {/* ======= AUTORES ======= */}
-        {!collapsed && (
-          <div className="text-xs uppercase text-gray-400 mt-6 mb-1 px-2">
-            Autores
-          </div>
+        {/* ======= AUTORES (SÓ ADMIN E SUPER) ======= */}
+        {isAdmin && (
+          <>
+            {!collapsed && (
+              <div className="text-xs uppercase text-gray-400 mt-6 mb-1 px-2">
+                Autores
+              </div>
+            )}
+
+            <Link
+              href="/blog-authors"
+              className={`flex items-center gap-3 p-2 rounded hover:bg-gray-800 
+                ${pathname === "/blog-authors" ? "bg-gray-800" : ""}
+              `}
+            >
+              <User size={20} />
+              {!collapsed && <span>Listar Autores</span>}
+            </Link>
+
+            <Link
+              href="/blog-authors/criar"
+              className={`flex items-center gap-3 p-2 rounded hover:bg-gray-800 
+                ${pathname === "/blog-authors/criar" ? "bg-gray-800" : ""}
+              `}
+            >
+              <UserPlus size={20} />
+              {!collapsed && <span>Criar Autor</span>}
+            </Link>
+          </>
         )}
-
-        <Link
-          href="/blog-authors"
-          className={`flex items-center gap-3 p-2 rounded hover:bg-gray-800 
-            ${pathname === "/blog-authors" ? "bg-gray-800" : ""}
-          `}
-        >
-          <User size={20} />
-          {!collapsed && <span>Listar Autores</span>}
-        </Link>
-
-        <Link
-          href="/blog-authors/criar"
-          className={`flex items-center gap-3 p-2 rounded hover:bg-gray-800 
-            ${pathname === "/blog-authors/criar" ? "bg-gray-800" : ""}
-          `}
-        >
-          <UserPlus size={20} />
-          {!collapsed && <span>Criar Autor</span>}
-        </Link>
 
         {/* ======= CATEGORIAS ======= */}
         {!collapsed && (
@@ -113,7 +132,6 @@ export default function BlogSidebar() {
           </div>
         )}
 
-        {/* LISTAR CATEGORIAS */}
         <Link
           href="/blog-categories"
           className={`flex items-center gap-3 p-2 rounded hover:bg-gray-800 
@@ -124,7 +142,6 @@ export default function BlogSidebar() {
           {!collapsed && <span>Listar Categorias</span>}
         </Link>
 
-        {/* CRIAR CATEGORIA */}
         <Link
           href="/blog-categories/criar"
           className={`flex items-center gap-3 p-2 rounded hover:bg-gray-800 

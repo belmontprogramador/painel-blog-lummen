@@ -5,13 +5,22 @@ export function middleware(request: NextRequest) {
   const token = request.cookies.get("blog_author_token")?.value;
   const pathname = request.nextUrl.pathname;
 
-  // ✅ TODAS as rotas protegidas (incluindo criação de autor)
-  const protectedRoutes = ["/dashboard", "/post", "/blog-authors"];
+  // ✅ TODAS as rotas que existem no SIDEBAR
+  const protectedRoutes = [
+    "/dashboard",
+    "/blog-post",
+    "/blog-post/criar",
+    "/blog-authors",
+    "/blog-authors/criar",
+    "/blog-categories",
+    "/blog-categories/criar",
+  ];
 
   const isProtected = protectedRoutes.some((route) =>
     pathname.startsWith(route)
   );
 
+  // ✅ Se tentar acessar qualquer rota do sidebar sem token → redireciona
   if (isProtected && !token) {
     return NextResponse.redirect(new URL("/", request.url));
   }
@@ -22,7 +31,8 @@ export function middleware(request: NextRequest) {
 export const config = {
   matcher: [
     "/dashboard/:path*",
-    "/post/:path*",
-    "/blog-authors/:path*", // ✅ AGORA PROTEGIDO
+    "/blog-post/:path*",
+    "/blog-authors/:path*",
+    "/blog-categories/:path*",
   ],
 };
